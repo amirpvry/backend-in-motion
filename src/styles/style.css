@@ -934,7 +934,10 @@ body:not(.dark) .level-header.advanced, body:not(.dark) .level-advanced { color:
   padding: 0;
   list-style: none;
 }
-.course-contributors a {
+.course-contributors li {
+  margin-bottom: 10px;
+}
+.course-contributors a.contributor-github {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -946,6 +949,18 @@ body:not(.dark) .level-header.advanced, body:not(.dark) .level-advanced { color:
 .course-contributors img {
   flex: none;
   border-radius: 50%;
+}
+.contributor-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0 32px;
+  font-size: 10px;
+}
+.contributor-links a {
+  color: var(--muted);
+  text-underline-offset: 2px;
 }
 .site-owner {
   display: flex;

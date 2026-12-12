@@ -61,21 +61,40 @@ document.querySelector('.side-heading').after(courseSwitch);
 
 const contributors = {
   backend: ['amirpvry'],
+  devops: ['AliSoltanAhmadi'],
   platform: ['MohammadAminDHM', 'AliSoltanAhmadi'],
   frontend: ['Sajjaddi'],
   gpu: ['MohammadAminDHM']
 };
+const contributorProfiles = {
+  AliSoltanAhmadi: {
+    github: 'AliSoltanAhmadi',
+    linkedin: 'https://www.linkedin.com/in/ali-soltanahmadi',
+    website: 'https://alisoltanahmadi.com/'
+  }
+};
 const courseContributors = Object.hasOwn(contributors, lessonCourse)
   ? contributors[lessonCourse]
   : contributors.backend;
+function contributorMarkup(username) {
+  const profile = contributorProfiles[username] || {github: username};
+  const github = profile.github || username;
+  const extra = [
+    profile.linkedin && `<a href="${profile.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`,
+    profile.website && `<a href="${profile.website}" target="_blank" rel="noopener noreferrer">Website</a>`
+  ].filter(Boolean).join('<span aria-hidden="true">·</span>');
+  return `<li>
+    <a class="contributor-github" href="https://github.com/${github}" target="_blank" rel="noopener noreferrer">
+      <img src="https://github.com/${github}.png?size=64" alt="" width="24" height="24">
+      <span>@${github}</span>
+    </a>
+    ${extra ? `<div class="contributor-links">${extra}</div>` : ''}
+  </li>`;
+}
 const credits = document.createElement('section');
 credits.className = 'course-contributors';
 credits.setAttribute('aria-labelledby', 'courseContributorsHeading');
 credits.innerHTML = `
   <h2 id="courseContributorsHeading">Contributors</h2>
-  <ul>${courseContributors.map(username => `
-    <li><a href="https://github.com/${username}">
-      <img src="https://github.com/${username}.png?size=64" alt="" width="24" height="24">
-      <span>@${username}</span>
-    </a></li>`).join('')}</ul>`;
+  <ul>${courseContributors.map(contributorMarkup).join('')}</ul>`;
 if (courseContributors.length) courseSwitch.after(credits);

@@ -59,16 +59,19 @@ test('catalog renders frontend alongside backend and platform', () => {
     }
   });
   vm.runInContext('const curriculum = [{name: "Foundations", lessons: [{title: "API Call"}]}];', context);
+  vm.runInContext(fs.readFileSync('src/course/devops-data.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('src/course/platform-data.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('src/course/frontend-data.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('src/course/gpu-data.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('src/ui/catalog.js', 'utf8'), context);
 
-  assert.match(root.innerHTML, /04 FIELD GUIDES/);
+  assert.match(root.innerHTML, /05 FIELD GUIDES/);
   assert.match(root.innerHTML, /\?course=frontend/);
   assert.match(root.innerHTML, /Frontend Engineering/);
   assert.match(root.innerHTML, /5 CHAPTERS · 15 LESSONS/);
   assert.match(root.innerHTML, /href="\?course=gpu"/);
   assert.match(root.innerHTML, /GPU Infrastructure/);
   assert.match(root.innerHTML, /6 CHAPTERS · 13 LESSONS/);
+  assert.match(root.innerHTML, /\?course=devops/);
+  assert.match(root.innerHTML, /DevOps Engineering/);
 });
