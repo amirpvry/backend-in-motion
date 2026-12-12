@@ -10,6 +10,10 @@ const gpuChapters = gpuKnowledge.chapters.map(chapter => ({
   name: chapter,
   lessons: gpuKnowledge.topics.filter(topic => topic.chapter === chapter)
 }));
+const devopsChapters = devopsKnowledge.chapters.map(chapter => ({
+  name: chapter,
+  lessons: devopsKnowledge.topics.filter(topic => topic.chapter === chapter)
+}));
 const courses = {
   backend: {
     name: 'Backend Engineering',
@@ -18,6 +22,14 @@ const courses = {
     chapters: curriculum,
     storage: 'backend-completed-v3',
     accent: 'backend'
+  },
+  devops: {
+    name: 'DevOps Engineering',
+    eyebrow: 'LINUX · DELIVERY · OPERATIONS',
+    summary: 'Build classic DevOps foundations: Linux hosts, Git, containers, CI/CD, Kubernetes day-one, IaC, observability, and secure cloud operations—then continue into Platform for MLOps.',
+    chapters: devopsChapters,
+    storage: 'devops-completed-v1',
+    accent: 'devops'
   },
   platform: {
     name: 'Platform Engineering',
@@ -83,7 +95,8 @@ function renderCatalog() {
     return;
   }
   const p = progressFor(course);
-  const lessonUrl = `course.html${key === 'backend' ? '' : `?course=${key}`}`;
+  // Use extensionless /course so local `serve` clean-URL redirects do not drop ?course=.
+  const lessonUrl = `course${key === 'backend' ? '' : `?course=${key}`}`;
   document.title = `${course.name} · In Motion`;
   root.innerHTML = `<a class="back-link" href="index.html">← All courses</a>
     <div class="profile-hero ${course.accent}"><div><span class="catalog-kicker">${course.eyebrow}</span><h1>${course.name}<br><em>in motion.</em></h1><p>${course.summary}</p><a class="start-course" href="${lessonUrl}">${p.done ? 'Open lessons' : 'Start learning'} <span>→</span></a></div><div class="profile-art" aria-hidden="true"><span>⬡</span><span>◇</span><span>▧</span></div></div>

@@ -51,4 +51,16 @@ test('platform curriculum covers every source topic in its original phase', () =
 test('GPU Infrastructure credits MohammadAminDHM as its GitHub contributor', () => {
   const source = fs.readFileSync('src/course/platform-course.js', 'utf8');
   assert.match(source, /gpu:\s*\['MohammadAminDHM'\]/);
+  assert.match(source, /backend:\s*\['amirpvry'\]/);
+});
+
+test('DevOps credits only AliSoltanAhmadi with GitHub, LinkedIn, and website', () => {
+  const source = fs.readFileSync('src/course/platform-course.js', 'utf8');
+  assert.match(source, /devops:\s*\['AliSoltanAhmadi'\]/);
+  assert.match(source, /https:\/\/www\.linkedin\.com\/in\/ali-soltanahmadi/);
+  assert.match(source, /https:\/\/alisoltanahmadi\.com\//);
+  const footer = fs.readFileSync('index.html', 'utf8') + fs.readFileSync('course.html', 'utf8');
+  assert.match(footer, /https:\/\/github\.com\/AliSoltanAhmadi/);
+  assert.match(footer, /https:\/\/www\.linkedin\.com\/in\/ali-soltanahmadi/);
+  assert.match(footer, /https:\/\/alisoltanahmadi\.com\//);
 });

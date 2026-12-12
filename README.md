@@ -1,12 +1,13 @@
 # Learn, In Motion
 
-An interactive library of English-language engineering field guides. Backend Engineering covers fundamentals through whole systems; Platform Engineering and Frontend Engineering have independent curricula, and GPU Infrastructure is its own focused course. Each lesson advances one step at a time through an animated system diagram.
+An interactive library of English-language engineering field guides. Backend Engineering covers fundamentals through whole systems; DevOps Engineering covers classic delivery and operations foundations; Platform Engineering and Frontend Engineering have independent curricula, and GPU Infrastructure is its own focused course. Each lesson advances one step at a time through an animated system diagram.
 
 **Live site:** https://backend-in-motion.vercel.app/
 
 ## What is inside
 
 - Backend Engineering: 54 lessons across 10 chapters
+- DevOps Engineering: 8 chapters and 32 lessons on Linux, Git, containers, CI/CD, Kubernetes day-one, IaC, observability, and secure operations (cross-links to Platform where topics already live there)
 - GPU Infrastructure: a standalone six-chapter, thirteen-lesson course with separate progress, GPU-specific diagrams, learning objectives, glossary, references, and a quick knowledge check per lesson
 - Platform Engineering and Frontend Engineering: independent courses with separate progress
 - Step-by-step isometric diagrams and concise explanations
@@ -45,6 +46,10 @@ The `main` branch is connected to Vercel. Commits to `main` deploy automatically
 ## Site owner
 
 [@amirpvry on GitHub](https://github.com/amirpvry) · [amirmahdi.alipooor@gmail.com](mailto:amirmahdi.alipooor@gmail.com)
+
+## DevOps contributor
+
+[@AliSoltanAhmadi on GitHub](https://github.com/AliSoltanAhmadi) · [LinkedIn](https://www.linkedin.com/in/ali-soltanahmadi) · [alisoltanahmadi.com](https://alisoltanahmadi.com/)
 
 ## Project context
 
