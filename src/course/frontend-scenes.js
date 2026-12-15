@@ -132,15 +132,23 @@ function frontendCustomScene(lesson, step, scenario, load) {
     const bg = isFailed ? '#ffd4d0' : fill;
     return `<g class="diagram-node ${isHot ? 'node-hot' : ''} ${isFailed ? 'node-failed' : ''}" data-inspect="${keys[idx]}" tabindex="0" role="button" aria-label="Inspect ${svgEscape(titles[idx])}" transform="translate(${x} ${y})">
       <rect width="${w}" height="${h}" rx="${rx}" fill="${bg}" stroke="${stroke}" stroke-width="${sw}" filter="url(#feShadow)"/>
+      <g transform="translate(${w / 2} 15) scale(.26)" aria-hidden="true" stroke="${stroke}" stroke-width="2.5">
+        ${componentArt(componentArtByShape[nodes[idx].shape] ?? 'document', step, false)}
+        ${isHot ? '<animate attributeName="opacity" values=".65;1;1" dur="1.8s" repeatCount="indefinite"/>' : ''}
+      </g>
       <text x="${w / 2}" y="${sub ? h / 2 - 4 : h / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#1c2928">${svgEscape(title)}</text>
       ${sub ? `<text x="${w / 2}" y="${h / 2 + 15}" text-anchor="middle" font-size="11" fill="#465852">${svgEscape(sub)}</text>` : ''}
       ${isFailed ? `<text class="fail-mark" x="${w - 14}" y="18">×</text>` : ''}
     </g>`;
   };
 
+  let arrowCount = 0;
+  let activeArrow;
   const arrow = (x1, y1, x2, y2, active = true, failed = false) => {
     const stroke = failed ? '#c94c42' : active ? '#388a5a' : '#b7c4bc';
-    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${active || failed ? 2.5 : 1.8}" stroke-dasharray="${active || failed ? 'none' : '5 4'}" marker-end="url(#flow-arrow-${failed ? 'failed' : active ? 'active' : 'muted'})"/>`;
+    const edgeId = `frontend-${arrowCount++}`;
+    if (active && !failed) activeArrow = edgeId;
+    return `<path id="flow-edge-${edgeId}" d="M${x1} ${y1}L${x2} ${y2}" stroke="${stroke}" stroke-width="${active || failed ? 2.5 : 1.8}" stroke-dasharray="${active || failed ? 'none' : '5 4'}" marker-end="url(#flow-arrow-${failed ? 'failed' : active ? 'active' : 'muted'})"/>`;
   };
 
   let body = '';
@@ -320,7 +328,7 @@ function frontendCustomScene(lesson, step, scenario, load) {
     : '';
   const defs = `<defs>${diagramShadow('feShadow')}${flowMarkers()}</defs>`;
   return {
-    html: defs + body + banner,
+    html: defs + body + (activeArrow && !scenario ? lessonPacket(activeArrow, titles[activeIdx], load) : '') + banner,
     nodes: [],
     layout: {kind: 'frontend'},
     failedNode: scenario ? keys[failedIdx] : null

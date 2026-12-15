@@ -203,7 +203,8 @@ function gpuRooflineMarkup(lesson, step, scenario, layout) {
       <text class="roofline-axis-label" transform="translate(83 245) rotate(-90)" text-anchor="middle">Performance (TFLOP/s)</text>
       <path class="roofline-series roofline-bandwidth${step >= 1 && step <= 2 ? ' edge-active' : ''}" data-series="bandwidth-roof" d="M190 385L670 175"/>
       <path class="roofline-series roofline-compute${step >= 3 ? ' edge-active' : ''}" data-series="compute-roof" d="M670 175H830"/>
-      <path class="roofline-guide" d="M510 266V385"/>
+      <path id="flow-edge-roofline" class="roofline-guide" d="M510 385V266"/>
+      ${step >= 4 && !failedNode ? lessonPacket('roofline', '5 TFLOP/s', 1) : ''}
       <circle class="roofline-series roofline-measured${step >= 4 ? ' is-active' : ''}" data-series="measured-kernel" data-intensity="10 FLOP/byte" data-throughput="5 TFLOP/s" cx="510" cy="266" r="7"/>
       <text class="roofline-note" x="510" y="91" text-anchor="middle">1 TB/s bandwidth · 100 TFLOP/s peak compute</text>
       <text class="roofline-line-label" x="365" y="276">BANDWIDTH-LIMITED</text>
@@ -284,7 +285,7 @@ const backendFlows = {
 };
 
 // The cabinets, screen and paper records all use the same local coordinate system.
-function backendArt(id, step, journey, label = "") {
+function componentArt(id, step, journey, label = "") {
   const panel = '<rect x="-47" y="-38" width="94" height="70" rx="8" fill="#435b60"/>';
   const screen = '<rect x="-39" y="-30" width="78" height="48" rx="3" fill="#ebf5e8"/>';
   const text = (value, y) => `<text x="0" y="${y}" text-anchor="middle" fill="#223f43" stroke="none" font-family="monospace" font-size="12" font-weight="bold">${value}</text>`;
@@ -342,7 +343,7 @@ function backendArt(id, step, journey, label = "") {
   }
 }
 
-const backendArtByShape = {
+const componentArtByShape = {
   browser: 'client', cloud: 'cloud', cube: 'app', cylinder: 'db',
   queue: 'jobs', people: 'users', shield: 'shield', ring: 'event-loop'
 };
@@ -359,7 +360,12 @@ const journeyReveal=[['client'],['client','dns','edge'],['client','dns','edge','
 const requestJourney = layout.kind === 'journey' && lesson.title === 'How a Request Travels';
 const backendLesson = !lesson.id || /^\d+-\d+$/.test(lesson.id);
 const lessonFlow = backendLesson ? backendFlows[lesson.title] : null;
-const illustrated = requestJourney || Boolean(lessonFlow);
+const renderArt = (id, shape, label, color) => {
+  if (shape.startsWith('gpu-') || shape.startsWith('platform-')) return shapeSvg(shape, color);
+  return componentArt(id, step, requestJourney)
+    ?? componentArt(componentArtByShape[shape] ?? 'document', step, false, label);
+};
+const illustrated = requestJourney || Boolean(lessonFlow) || !backendLesson;
 const visibleIds=new Set(requestJourney?journeyReveal[Math.min(step,7)]:nodes.slice(0,visibleCount).map(n=>n[0]));
 const visibleNodes=nodes.filter(n=>visibleIds.has(n[0]));
 const availableEdges=edges.map((edge,i)=>({edge,i})).filter(({edge})=>visibleIds.has(edge[0])&&visibleIds.has(edge[1]));
@@ -379,8 +385,8 @@ const effectiveEdge=alternate>=0?alternate:activeIndex;
      out+=`<path class="scene-upcoming-edge" d="M${a[1]} ${a[2]}L${b[1]} ${b[2]}" aria-hidden="true"/>`;
    });
    nodes.filter(node=>!visibleIds.has(node[0])).forEach(([id,x,y,shape,label])=>{
-     const caption=svgEscape(label),labelY=shape==='browser'||shape==='people'?86:shape==='cylinder'?10:24,labelWidth=Math.max(58,label.length*7.5+22);
-     out+=`<g class="diagram-node scene-upcoming" aria-hidden="true" transform="translate(${x} ${y})"><g class="shape" stroke="var(--diagram-outline)" stroke-width="2.5" stroke-linejoin="round">${shapeSvg(shape,tint(lesson.category.color,.72))}</g><g class="node-badge diagram-label"><rect x="${-labelWidth/2}" y="${labelY-14}" width="${labelWidth}" height="20" rx="10"/><text class="node-label" x="0" y="${labelY}" text-anchor="middle">${caption}</text></g></g>`;
+     const caption=svgEscape(label),labelY=64,labelWidth=Math.max(58,label.length*7.5+22);
+     out+=`<g class="diagram-node scene-upcoming" aria-hidden="true" transform="translate(${x} ${y})"><g class="shape" stroke="var(--diagram-outline)" stroke-width="2.5" stroke-linejoin="round">${renderArt(id, shape, label, tint(lesson.category.color,.72))}</g><g class="node-badge diagram-label"><rect x="${-labelWidth/2}" y="${labelY-14}" width="${labelWidth}" height="20" rx="10"/><text class="node-label" x="0" y="${labelY}" text-anchor="middle">${caption}</text></g></g>`;
    });
  }
  availableEdges.forEach(({edge, i}) => {
@@ -395,11 +401,11 @@ const effectiveEdge=alternate>=0?alternate:activeIndex;
     load: active ? load : 0
   });
   if (illustrated && active && !failed) {
-    const message = lessonFlow ? lessonFlow[i] ?? b[4] : ['', 'DNS', 'GET', 'LOOKUP', 'SELECT', '#42', 'JOB', '200 OK'][step];
+    const message = requestJourney ? ['', 'DNS', 'GET', 'LOOKUP', 'SELECT', '#42', 'JOB', '200 OK'][step] : lessonFlow?.[i] ?? b[4];
     out += lessonPacket(i, message, load);
   }
 });
- visibleNodes.forEach((n,i)=>{const [id,x,y,shape,label]=n,active=failureActive?id===failedNode:illustrated?id===(activeEdge?.[1]||visibleNodes[0]?.[0]):i===visibleNodes.length-1,failed=id===failedNode,color=failed?'#ffd4d0':tint(lesson.category.color,.72),caption=svgEscape(label),labelY=illustrated?64:lesson.platformTopic?70:shape==='browser'||shape==='people'?86:shape==='cylinder'?10:24,labelWidth=Math.max(58,label.length*7.5+22);out+=`<g class="diagram-node ${active&&step<=4?'scene-enter':''} ${active?'node-hot':''} ${failed?'node-failed':''}" data-inspect="${id}" data-layout-node="${id}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Inspect ${caption}">${groundSvg()}<g class="shape" filter="url(#nodeShadow)" stroke="var(--diagram-outline)" stroke-width="2.5" stroke-linejoin="round">${illustrated ? backendArt(id, step, requestJourney) ?? backendArt(backendArtByShape[shape] ?? 'document', step, false, label) : shapeSvg(shape,color)}</g>${lesson.platformTopic || illustrated?"":nodeIcon(shape)}<g class="node-badge diagram-label"><rect x="${-labelWidth/2}" y="${labelY-14}" width="${labelWidth}" height="20" rx="10"/><text class="node-label" x="0" y="${labelY}" text-anchor="middle">${caption}</text></g>${failed?(lesson.platformTopic?'<text class="fail-mark" x="75" y="-70">×</text>':'<text class="fail-mark" x="49" y="-45">×</text>'):''}</g>`});
+ visibleNodes.forEach((n,i)=>{const [id,x,y,shape,label]=n,active=failureActive?id===failedNode:illustrated?id===(activeEdge?.[1]||visibleNodes[0]?.[0]):i===visibleNodes.length-1,failed=id===failedNode,color=failed?'#ffd4d0':tint(lesson.category.color,.72),caption=svgEscape(label),labelY=illustrated?64:lesson.platformTopic?70:shape==='browser'||shape==='people'?86:shape==='cylinder'?10:24,labelWidth=Math.max(58,label.length*7.5+22);out+=`<g class="diagram-node ${active&&step<=4?'scene-enter':''} ${active?'node-hot':''} ${failed?'node-failed':''}" data-inspect="${id}" data-layout-node="${id}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Inspect ${caption}">${groundSvg()}<g class="shape" filter="url(#nodeShadow)" stroke="var(--diagram-outline)" stroke-width="2.5" stroke-linejoin="round">${illustrated ? renderArt(id, shape, label, color) : shapeSvg(shape,color)}</g>${lesson.platformTopic || illustrated?"":nodeIcon(shape)}<g class="node-badge diagram-label"><rect x="${-labelWidth/2}" y="${labelY-14}" width="${labelWidth}" height="20" rx="10"/><text class="node-label" x="0" y="${labelY}" text-anchor="middle">${caption}</text></g>${failed?(lesson.platformTopic?'<text class="fail-mark" x="75" y="-70">×</text>':'<text class="fail-mark" x="49" y="-45">×</text>'):''}</g>`});
 if(step>=2)out+=diagramDecor(layout.kind,step,load,failureActive);
 if(failureActive)out+=`<g class="failure-banner"><rect x="328" y="18" width="344" height="34" rx="17"/><text x="500" y="40" text-anchor="middle">FAILURE MODE · ${alternate>=0?'HEALTHY PATH ACTIVE':'INSPECT THE FAILED COMPONENT'}</text></g>`;
  const result={html:out,nodes:visibleNodes,layout,failedNode};
