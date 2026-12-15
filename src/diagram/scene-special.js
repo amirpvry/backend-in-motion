@@ -10,15 +10,15 @@ function sceneDefs(){return `<defs>${diagramShadow('isoShadow')}${flowMarkers()}
 function sceneNode(id,x,y,shape,color,label,hot=false,scale=1){return `<g class="diagram-node ${hot?'node-hot':''}" data-inspect="${id}" data-layout-node="${id}" tabindex="0" role="button" aria-label="Inspect ${svgEscape(label)}" transform="translate(${x} ${y})"><g class="shape" filter="url(#isoShadow)" transform="scale(${scale})" stroke="var(--diagram-outline)" stroke-width="2.3" stroke-linejoin="round">${shapeSvg(shape,color)}</g>${isoTag(0,scale*83,label)}</g>`}
 function mathScene(lesson,step,scenario,load){const peak=Math.round(23*load),servers=Math.max(2,Math.ceil(peak/65));let out=sceneDefs();
 out+=isoPlatform(125,300,215,92);
-if(step>=1)out+=isoPlatform(280,214,335,144)+isoTrail('requests', 'users', 'app', 'M252 300 Q315 263 373 274',load,'#438b5b');
+if(step>=1)out+=isoPlatform(280,214,335,144)+isoTrail('requests', 'users', 'app', 'M252 300 Q315 263 373 274',load,'#438b5b') + lessonPacket('requests', peak + ' req/s', load);
 if(step>=4)out+=isoPlatform(330,385,175,75)+isoTrail('cache', 'cache', 'app', 'M416 185 Q458 219 498 245',load,'#6b9b62',true)+isoTrail('cdn', 'cdn', 'app', 'M418 376 Q482 330 520 311',load,'#6b9b62',true);
 if(step>=6)out+=isoPlatform(630,340,240,98)+isoTrail('storage', 'app', 'storage', 'M570 298 Q633 315 692 334',load,'#8c77a9');
 out+=`<g class="iso-scene-group scene-reveal ${step===0?'scene-hot':''}" data-inspect="users" data-layout-node="users" tabindex="0" role="button" aria-label="Inspect users"><g class="shape">${isoPeople(157,274,12)}</g>${isoTag(218,366,'100k daily users')}</g>`;
 if (step >= 1) {
   out += '<g data-inspect="app" data-layout-node="app" tabindex="0" role="button" aria-label="Inspect app servers"><g class="shape">';
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < servers; i++) {
     const row = Math.floor(i / 4), col = i % 4;
-    out += isoMiniServer(396 + col * 44 + row * 22, 244 + row * 40 - col * 14, scenario && i === 5);
+    out += isoMiniServer(396 + col * 44 + row * 22, 244 + row * 40 - col * 14, scenario && i === servers - 1);
   }
   out += `</g>${isoTag(485,353,`${servers} app servers`)}</g>`;
 }
@@ -36,10 +36,10 @@ return {html:out,nodes:[],layout:{kind:'math'},failedNode:scenario?'app':null}}
 function deployScene(lesson,step,scenario,load){let out=sceneDefs();out+=isoPlatform(80,306,220,98);const manual=step<2;
 if(step>=2)out+=isoPlatform(340,265,180,82);
 if(step>=4)out+=isoPlatform(554,320,190,85)+isoPlatform(760,352,195,90);
-if(step===0)out+=isoTrail('manual', 'laptop', 'production', 'M253 259 Q405 185 632 271',load,'#443e37',true);
-if(step>=2)out+=isoTrail('build', 'laptop', 'ci', 'M256 263 Q335 239 386 247',load,'#443e37');
-if(step>=3)out+=isoTrail('release', 'ci', 'production', 'M478 256 Q551 265 623 275',load,'#cf8652');
-if(step>=4)out+=isoTrail('serve', 'production', 'users', 'M689 305 Q776 324 808 328',load,'#41845d');
+if(step===0)out+=isoTrail('manual', 'laptop', 'production', 'M253 259 Q405 185 632 271',load,'#443e37',true) + lessonPacket('manual', 'MANUAL COPY', load);
+if(step>=2)out+=isoTrail('build', 'laptop', 'ci', 'M256 263 Q335 239 386 247',load,'#443e37') + lessonPacket('build', 'COMMIT', load);
+if(step>=3)out+=isoTrail('release', 'ci', 'production', 'M478 256 Q551 265 623 275',load,'#cf8652') + lessonPacket('release', 'ARTIFACT', load);
+if(step>=4)out+=isoTrail('serve', 'production', 'users', 'M689 305 Q776 324 808 328',load,'#41845d') + lessonPacket('serve', 'HTTP', load);
 out+=sceneNode('laptop',187,248,'browser','#e4d2ee','DEVELOPER',step<=1,.85);
 if(step>=2)out+=sceneNode('ci',425,250,'cube',scenario?'#f6b4aa':'#d8e5f6','CI PIPELINE',step>=2&&step<=3,.64);
 if(step===0||step>=4)out+=sceneNode('production',636,278,'cube',scenario?'#f4b2a8':'#bdd6ef','PRODUCTION',step>=4,.77);

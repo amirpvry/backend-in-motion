@@ -203,7 +203,8 @@ function gpuRooflineMarkup(lesson, step, scenario, layout) {
       <text class="roofline-axis-label" transform="translate(83 245) rotate(-90)" text-anchor="middle">Performance (TFLOP/s)</text>
       <path class="roofline-series roofline-bandwidth${step >= 1 && step <= 2 ? ' edge-active' : ''}" data-series="bandwidth-roof" d="M190 385L670 175"/>
       <path class="roofline-series roofline-compute${step >= 3 ? ' edge-active' : ''}" data-series="compute-roof" d="M670 175H830"/>
-      <path class="roofline-guide" d="M510 266V385"/>
+      <path id="flow-edge-roofline" class="roofline-guide" d="M510 385V266"/>
+      ${step >= 4 && !failedNode ? lessonPacket('roofline', '5 TFLOP/s', 1) : ''}
       <circle class="roofline-series roofline-measured${step >= 4 ? ' is-active' : ''}" data-series="measured-kernel" data-intensity="10 FLOP/byte" data-throughput="5 TFLOP/s" cx="510" cy="266" r="7"/>
       <text class="roofline-note" x="510" y="91" text-anchor="middle">1 TB/s bandwidth · 100 TFLOP/s peak compute</text>
       <text class="roofline-line-label" x="365" y="276">BANDWIDTH-LIMITED</text>
@@ -224,6 +225,129 @@ function gpuRooflineMarkup(lesson, step, scenario, layout) {
   out += '</g>';
   return {html: out, nodes: nodes.slice(0, visibleCount), layout, failedNode};
 }
+function lessonPacket(edgeId, message, load) {
+  const width = Math.max(50, message.length * 8 + 12);
+  return `<g aria-hidden="true" pointer-events="none"><animateMotion dur="${Math.max(1.5, 3.6 - load * .35)}s" repeatCount="indefinite"><mpath href="#flow-edge-${edgeId}"/></animateMotion><rect x="${-width / 2}" y="-12" width="${width}" height="24" rx="5" fill="#234f43" stroke="#c8edcb"/><text y="4" text-anchor="middle" fill="white" font-family="monospace" font-size="11">${svgEscape(message)}</text></g>`;
+}
+
+const backendFlows = {
+  'DNS, TCP & TLS': ['DNS', 'IP', 'TLS', 'HTTPS'],
+  'HTTP Methods, Status Codes & Headers': ['GET', '/items', '200 OK', 'JSON'],
+  'Runtime & Event Loop': ['TASK', 'READ', 'READY', 'TASK', 'DONE'],
+  'Git & Repository Workflows': ['DIFF', 'SHA', 'APPROVE', 'TAG'],
+  'Hosting & Infrastructure Basics': ['DNS', 'IP', 'HTTP', 'SQL'],
+  'API Contracts & OpenAPI': ['HTTP', 'SCHEMA', 'VALID', 'JSON'],
+  'REST, RPC & GraphQL': ['QUERY', 'RESOURCE', 'CALL', 'FIELDS'],
+  'Validation & Error Design': ['INPUT', 'VALID', 'INVALID', 'RESULT', '422'],
+  'Idempotency & Duplicate Requests': ['RETRY', 'KEY', 'CHARGE', 'REPLAY', 'RESULT'],
+  'Vertical vs Horizontal Scaling': ['REQUEST', 'SCALE UP', 'SCALE OUT', 'READ', 'READ'],
+  'Load Balancing': ['REQUEST', 'ROUTE A', 'ROUTE B', 'ROUTE C'],
+  'Stateless Services': ['REQUEST', 'ROUTE A', 'ROUTE B', 'SESSION', 'SESSION'],
+  'Caching': ['GET', 'LOOKUP', 'MISS', 'HIT', 'ROW'],
+  'Content Delivery Networks': ['DNS', 'EDGE A', 'EDGE B', 'ORIGIN FETCH', 'ORIGIN FETCH'],
+  'Relational Database Fundamentals': ['SELECT', 'QUERY', 'USER ID', 'ORDER ID'],
+  'SQL vs NoSQL': ['QUERY', 'SQL', 'DOCUMENT', 'ROWS', 'JSON'],
+  'Database Indexes': ['SELECT', 'SCAN', 'SEEK', 'MATCH', 'ROW'],
+  'Transactions & Isolation': ['BEGIN', 'READ', 'LOCK', 'COMMIT', 'COMMIT'],
+  'Database Migrations': ['READ', 'ALTER', 'BACKFILL', 'SWITCH'],
+  'Replication': ['WRITE', 'LOG', 'LOG', 'SNAPSHOT'],
+  'Sharding': ['KEY', 'SHARD A', 'SHARD B', 'SHARD C'],
+  'CAP & Consistency': ['REQUEST', 'NODE A', 'NODE B', 'RESULT', 'RESULT'],
+  'Consensus & Leaders': ['PROPOSE', 'VOTE A', 'VOTE B', 'VOTE C'],
+  'Files & Media': ['UPLOAD', 'STORE', 'PROCESS', 'PUBLISH'],
+  'Message Queues': ['PUBLISH', 'DELIVER A', 'DELIVER B', 'DEAD LETTER'],
+  'Pub/Sub & Events': ['EVENT', 'EMAIL', 'ANALYTICS', 'INDEX'],
+  'Delivery Guarantees & Idempotent Consumers': ['EVENT', 'DELIVER', 'ACK', 'EVENT ID', 'ACK ID'],
+  'Backpressure & Dead-Letter Queues': ['ENQUEUE', 'DELIVER', 'RETRY', 'FAILED JOB', 'EXHAUSTED'],
+  'Real-time Updates': ['EVENT', 'PUSH A', 'PUSH B', 'OFFLINE'],
+  'Authentication': ['LOGIN', 'VERIFY', 'SESSION', 'REQUEST'],
+  'Password Hashing & Credentials': ['PASSWORD', 'SALT', 'HASH', 'VERIFY'],
+  'Authorization': ['REQUEST', 'CHECK POLICY', 'ACCESS', 'DECISION', 'RECORD'],
+  'Sessions, Cookies & OAuth': ['COOKIE', 'SESSION ID', 'REDIRECT', 'SESSION', 'TOKEN'],
+  'Input Safety & Web Threats': ['INPUT', 'BOUND PARAMS', 'QUERY', 'REJECT', 'DECISION'],
+  'Encryption & Secrets': ['CONNECT', 'TLS', 'SECRET REF', 'ENCRYPT'],
+  'Redundancy & Failover': ['REQUEST', 'PRIMARY', 'FAILOVER', 'READ', 'READ'],
+  'Rate Limiting': ['REQUEST', 'CHECK TOKEN', 'ALLOW', '429', 'RESULT'],
+  'Timeouts & Retries': ['REQUEST', 'DEADLINE', 'RETRY', 'TIMEOUT', 'FALLBACK'],
+  'Backups & Disaster Recovery': ['WRITE', 'SNAPSHOT', 'BACKUP', 'RESTORE', 'RESTORE'],
+  'SLOs & Error Budgets': ['REQUESTS', 'MEASURE', 'COMPARE', 'RELEASE'],
+  'Observability': ['TRACE ID', 'METRICS', 'LOGS', 'ALERT'],
+  'Monolith vs Microservices': ['REQUEST', 'IN PROCESS', 'ROUTE', 'CALL A', 'CALL B'],
+  'Sagas & Distributed Transactions': ['ORDER', 'RESERVE', 'CHARGE', 'COMPENSATE'],
+  'Batch & Stream Processing': ['INGEST', 'BATCH', 'STREAM', 'AGGREGATE', 'UPDATE'],
+  'Testing': ['DIFF', 'UNIT', 'INTEGRATION', 'E2E'],
+  'Containers & Images': ['BUILD', 'PUSH', 'PULL', 'START'],
+  'Orchestration & Autoscaling': ['LOAD', 'POD A', 'POD B', 'READ', 'READ'],
+  'High-Level & Low-Level Design': ['REQUIREMENTS', 'INTERFACE', 'MODEL', 'FAILURE'],
+  'Design a URL Shortener': ['LONG URL', 'SHORT CODE', 'LOOKUP', '302'],
+  'Design a News Feed': ['POST', 'FAN OUT', 'UPDATE', 'FEED'],
+  'Design a Chat System': ['SEND', 'MESSAGE', 'DELIVER', 'RECEIVE']
+};
+
+// The cabinets, screen and paper records all use the same local coordinate system.
+function componentArt(id, step, journey, label = "") {
+  const panel = '<rect x="-47" y="-38" width="94" height="70" rx="8" fill="#435b60"/>';
+  const screen = '<rect x="-39" y="-30" width="78" height="48" rx="3" fill="#ebf5e8"/>';
+  const text = (value, y) => `<text x="0" y="${y}" text-anchor="middle" fill="#223f43" stroke="none" font-family="monospace" font-size="12" font-weight="bold">${value}</text>`;
+  switch (id) {
+    case 'browser':
+    case 'request':
+    case 'client':
+      return panel + screen + (journey ? text(step === 7 ? '200 OK' : 'GET', -10) + text('order 42', 8) : '<path d="M-29 -14h42m-42 10h29m-29 10h36" fill="none"/>') +
+        '<path d="M-47 32h94l10 9H-57Z" fill="#acbec0"/>';
+    case 'dns':
+      return '<path d="M-49 -27Q-20 -34 0 -21Q22 -34 49 -27V26Q23 19 0 32Q-23 20 -49 26Z" fill="#ffe5ae"/><path d="M0 -21v53M-39 -12h25m-25 9h20m29 -9h23m-23 9h15" fill="none"/>' + text('DNS', 17);
+    case 'edge':
+      return '<path d="M-32 -6v-33m64 33v-33" stroke-width="5"/><rect x="-46" y="-8" width="92" height="34" rx="9" fill="#adcbd2"/><path d="M-31 6h12m6 0h12m6 0h12"/><circle cx="32" cy="8" r="4" fill="#3c965e"/>';
+    case 'api':
+    case 'worker':
+    case 'host':
+    case 'server':
+    case 'app':
+      return panel + [-29,-10,9].map(y => `<g transform="translate(0 ${y})"><rect x="-37" width="74" height="15" rx="3" fill="#c7d7d4"/><path d="M-26 7h30"/><circle cx="25" cy="7" r="3" fill="#55ae74"/></g>`).join('');
+    case 'cache':
+      return '<rect x="-44" y="-19" width="88" height="34" rx="3" fill="#78ac89"/><path d="M-34 16v8m10 -8v8m10 -8v8m10 -8v8m10 -8v8m10 -8v8m10 -8v8" stroke="#b48136"/><rect x="-32" y="-12" width="64" height="20" rx="2" fill="#eaf4de"/>' + text('RAM', 3);
+    case 'i-o':
+    case 'database':
+    case 'db':
+      return '<path d="M-39 -24v48c0 18 78 18 78 0v-48" fill="#9dbbcf"/><ellipse cy="-24" rx="39" ry="12" fill="#d4e4ee"/><path d="M-39 8c0 18 78 18 78 0" fill="none"/>' + text(journey ? '#42' : 'DISK', 4);
+    case 'cloud':
+      return '<path d="M-34 25a16 16 0 0 1-3-31 23 23 0 0 1 43-12 18 18 0 0 1 29 13 15 15 0 0 1-1 30Z" fill="#c6dce5"/>';
+    case 'shield':
+      return '<path d="M0 -36q16 12 33 12v21q0 24-33 38Q-33 21-33-3v-21q17 0 33-12Z" fill="#d7e9be"/><path d="m-13 -2 9 10 18-21" fill="none" stroke="#396658" stroke-width="4"/>';
+    case 'connect':
+      return '<path d="M-50 9h23m54 0h23" fill="none"/><path d="M-27 -8H-8v32h-19zm36 0h18v32H9z" fill="#8dbaba"/><path d="M-8 1H8m-16 12H8"/>';
+    case 'tls':
+      return '<path d="M-22 0v-15a22 22 0 0 1 44 0V0" fill="none" stroke="#71878c" stroke-width="8"/><rect x="-33" y="-3" width="66" height="41" rx="8" fill="#e1ba69"/><circle cy="10" r="4"/><path d="M0 13v9"/>';
+    case 'event-loop':
+      return '<circle r="33" fill="#f3e8cc"/><path d="M-18 -9a20 20 0 1 1 -2 14m-5 -14 7 6 8 -6" fill="none" stroke="#497b69" stroke-width="4"/>' + text('LOOP', 4);
+    case 'merge':
+    case 'commit':
+      return '<path d="M-38 17h76M-30 -20C0 -20 -6 17 20 17" stroke="#366659" stroke-width="5" fill="none"/><g fill="#e6c579"><circle cx="-30" cy="-20" r="7"/><circle cx="-26" cy="17" r="7"/><circle cx="20" cy="17" r="8"/></g>';
+    case 'release':
+      return '<path d="M-44 -16l21 -15h61v51h-61l-21 -17Z" fill="#eac78b"/><circle cx="-29" cy="-6" r="4" fill="white"/>' + text('v1.0', 0);
+    case 'method':
+    case 'status':
+    case 'response':
+    case 'change':
+    case 'review':
+    case 'callback':
+      const note = {method:'GET',status:'200 OK',response:'{json}',change:'+ diff',review:'Review',callback:'onDone()'}[id];
+      return '<path d="M-34 -37h50l18 18v52h-68Z" fill="#fff1cd"/><path d="M16 -37v18h18M-23 13h46m-46 9h29" fill="none"/>' + text(note, 3);
+    case 'users':
+      return [-23, 0, 23].map(x => `<g transform="translate(${x} 0)"><circle cy="-20" r="9" fill="#edc498"/><path d="M-11 20V4a11 11 0 0 1 22 0v16Z" fill="#9dc6bf"/></g>`).join('');
+    case 'document':
+      return '<path d="M-34 -37h50l18 18v52h-68Z" fill="#fff1cd"/><path d="M16 -37v18h18M-23 13h46m-46 9h29" fill="none"/>' + text(label.length <= 12 ? svgEscape(label) : '', 3);
+    case 'jobs':
+      return '<g fill="#fff0cd"><rect x="-23" y="-35" width="46" height="40" rx="3"/><rect x="-16" y="-26" width="46" height="40" rx="3"/><path d="M-9 -15h28m-28 9h18"/></g><path d="M-44 -4l11 30h66L44 -4H24l-8 9h-32l-8 -9Z" fill="#dca877"/>';
+  }
+}
+
+const componentArtByShape = {
+  browser: 'client', cloud: 'cloud', cube: 'app', cylinder: 'db',
+  queue: 'jobs', people: 'users', shield: 'shield', ring: 'event-loop'
+};
+
 function diagramMarkup(lesson,step,scenario,load){
 if(lesson.title==='Back-of-the-Envelope Math')return mathScene(lesson,step,scenario,load);
 if(lesson.title==='CI/CD & Deployments')return deployScene(lesson,step,scenario,load);
@@ -233,11 +357,20 @@ if(layout.kind==='gpuRoofline')return gpuRooflineMarkup(lesson,step,scenario,lay
 const nodes=layout.nodes,edges=layout.edges,progress=step/Math.max(1,lesson.steps.length-1);
 const visibleCount=lesson.platformTopic&&scenario?nodes.length:Math.min(nodes.length,step+1);
 const journeyReveal=[['client'],['client','dns','edge'],['client','dns','edge','app'],['client','dns','edge','app','cache'],['client','dns','edge','app','cache','db'],['client','dns','edge','app','cache','db'],['client','dns','edge','app','cache','db','jobs'],['client','dns','edge','app','cache','db','jobs']];
-const visibleIds=new Set(layout.kind==='journey'&&lesson.title==='How a Request Travels'?journeyReveal[Math.min(step,7)]:nodes.slice(0,visibleCount).map(n=>n[0]));
+const requestJourney = layout.kind === 'journey' && lesson.title === 'How a Request Travels';
+const backendLesson = !lesson.id || /^\d+-\d+$/.test(lesson.id);
+const lessonFlow = backendLesson ? backendFlows[lesson.title] : null;
+const renderArt = (id, shape, label, color) => {
+  if (shape.startsWith('gpu-') || shape.startsWith('platform-')) return shapeSvg(shape, color);
+  return componentArt(id, step, requestJourney)
+    ?? componentArt(componentArtByShape[shape] ?? 'document', step, false, label);
+};
+const illustrated = requestJourney || Boolean(lessonFlow) || !backendLesson;
+const visibleIds=new Set(requestJourney?journeyReveal[Math.min(step,7)]:nodes.slice(0,visibleCount).map(n=>n[0]));
 const visibleNodes=nodes.filter(n=>visibleIds.has(n[0]));
 const availableEdges=edges.map((edge,i)=>({edge,i})).filter(({edge})=>visibleIds.has(edge[0])&&visibleIds.has(edge[1]));
-const journeyActive=[-1,1,3,4,5,6,7,9];
-let activeIndex=layout.kind==='journey'&&lesson.title==='How a Request Travels'?journeyActive[Math.min(step,7)]:(availableEdges.length?availableEdges[Math.min(availableEdges.length-1,Math.max(0,step-1))].i:-1);
+const journeyActive=[-1,0,3,4,5,6,7,9];
+let activeIndex=requestJourney?journeyActive[Math.min(step,7)]:(availableEdges.length?availableEdges[Math.min(availableEdges.length-1,Math.max(0,step-1))].i:-1);
 const failureActive=scenario||(!lesson.platformTopic&&!lesson.frontendTopic&&!lesson.devopsTopic&&step===5&&layout.kind!=='journey');
 const failedNode=failureActive?(nodes[sceneFailureTargets[lesson.title]??Math.max(0,nodes.length-1)]?.[0]||null):null;
 if(failureActive&&failedNode){const target=availableEdges.find(({edge})=>edge[1]===failedNode);if(target)activeIndex=target.i}
@@ -252,8 +385,8 @@ const effectiveEdge=alternate>=0?alternate:activeIndex;
      out+=`<path class="scene-upcoming-edge" d="M${a[1]} ${a[2]}L${b[1]} ${b[2]}" aria-hidden="true"/>`;
    });
    nodes.filter(node=>!visibleIds.has(node[0])).forEach(([id,x,y,shape,label])=>{
-     const caption=svgEscape(label),labelY=shape==='browser'||shape==='people'?86:shape==='cylinder'?10:24,labelWidth=Math.max(58,label.length*7.5+22);
-     out+=`<g class="diagram-node scene-upcoming" aria-hidden="true" transform="translate(${x} ${y})"><g class="shape" stroke="var(--diagram-outline)" stroke-width="2.5" stroke-linejoin="round">${shapeSvg(shape,tint(lesson.category.color,.72))}</g><g class="node-badge diagram-label"><rect x="${-labelWidth/2}" y="${labelY-14}" width="${labelWidth}" height="20" rx="10"/><text class="node-label" x="0" y="${labelY}" text-anchor="middle">${caption}</text></g></g>`;
+     const caption=svgEscape(label),labelY=64,labelWidth=Math.max(58,label.length*7.5+22);
+     out+=`<g class="diagram-node scene-upcoming" aria-hidden="true" transform="translate(${x} ${y})"><g class="shape" stroke="var(--diagram-outline)" stroke-width="2.5" stroke-linejoin="round">${renderArt(id, shape, label, tint(lesson.category.color,.72))}</g><g class="node-badge diagram-label"><rect x="${-labelWidth/2}" y="${labelY-14}" width="${labelWidth}" height="20" rx="10"/><text class="node-label" x="0" y="${labelY}" text-anchor="middle">${caption}</text></g></g>`;
    });
  }
  availableEdges.forEach(({edge, i}) => {
@@ -267,8 +400,12 @@ const effectiveEdge=alternate>=0?alternate:activeIndex;
     state: failed ? 'failed' : active ? 'active' : 'muted',
     load: active ? load : 0
   });
+  if (illustrated && active && !failed) {
+    const message = requestJourney ? ['', 'DNS', 'GET', 'LOOKUP', 'SELECT', '#42', 'JOB', '200 OK'][step] : lessonFlow?.[i] ?? b[4];
+    out += lessonPacket(i, message, load);
+  }
 });
- visibleNodes.forEach((n,i)=>{const [id,x,y,shape,label]=n,active=failureActive?id===failedNode:i===visibleNodes.length-1,failed=id===failedNode,color=failed?'#ffd4d0':tint(lesson.category.color,.72),caption=svgEscape(label),labelY=lesson.platformTopic?70:shape==='browser'||shape==='people'?86:shape==='cylinder'?10:24,labelWidth=Math.max(58,label.length*7.5+22);out+=`<g class="diagram-node ${active&&step<=4?'scene-enter':''} ${active?'node-hot':''} ${failed?'node-failed':''}" data-inspect="${id}" data-layout-node="${id}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Inspect ${caption}">${groundSvg()}<g class="shape" filter="url(#nodeShadow)" stroke="var(--diagram-outline)" stroke-width="2.5" stroke-linejoin="round">${shapeSvg(shape,color)}</g>${lesson.platformTopic?"":nodeIcon(shape)}<g class="node-badge diagram-label"><rect x="${-labelWidth/2}" y="${labelY-14}" width="${labelWidth}" height="20" rx="10"/><text class="node-label" x="0" y="${labelY}" text-anchor="middle">${caption}</text></g>${failed?(lesson.platformTopic?'<text class="fail-mark" x="75" y="-70">×</text>':'<text class="fail-mark" x="49" y="-45">×</text>'):''}</g>`});
+ visibleNodes.forEach((n,i)=>{const [id,x,y,shape,label]=n,active=failureActive?id===failedNode:illustrated?id===(activeEdge?.[1]||visibleNodes[0]?.[0]):i===visibleNodes.length-1,failed=id===failedNode,color=failed?'#ffd4d0':tint(lesson.category.color,.72),caption=svgEscape(label),labelY=illustrated?64:lesson.platformTopic?70:shape==='browser'||shape==='people'?86:shape==='cylinder'?10:24,labelWidth=Math.max(58,label.length*7.5+22);out+=`<g class="diagram-node ${active&&step<=4?'scene-enter':''} ${active?'node-hot':''} ${failed?'node-failed':''}" data-inspect="${id}" data-layout-node="${id}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Inspect ${caption}">${groundSvg()}<g class="shape" filter="url(#nodeShadow)" stroke="var(--diagram-outline)" stroke-width="2.5" stroke-linejoin="round">${illustrated ? renderArt(id, shape, label, color) : shapeSvg(shape,color)}</g>${lesson.platformTopic || illustrated?"":nodeIcon(shape)}<g class="node-badge diagram-label"><rect x="${-labelWidth/2}" y="${labelY-14}" width="${labelWidth}" height="20" rx="10"/><text class="node-label" x="0" y="${labelY}" text-anchor="middle">${caption}</text></g>${failed?(lesson.platformTopic?'<text class="fail-mark" x="75" y="-70">×</text>':'<text class="fail-mark" x="49" y="-45">×</text>'):''}</g>`});
 if(step>=2)out+=diagramDecor(layout.kind,step,load,failureActive);
 if(failureActive)out+=`<g class="failure-banner"><rect x="328" y="18" width="344" height="34" rx="17"/><text x="500" y="40" text-anchor="middle">FAILURE MODE · ${alternate>=0?'HEALTHY PATH ACTIVE':'INSPECT THE FAILED COMPONENT'}</text></g>`;
  const result={html:out,nodes:visibleNodes,layout,failedNode};
