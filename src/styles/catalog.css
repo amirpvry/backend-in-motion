@@ -33,3 +33,6 @@
 @media(max-width:960px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.catalog{padding:40px 18px 70px}.catalog-intro{margin-bottom:45px}.catalog-grid,.profile-hero{grid-template-columns:1fr}.profile-hero{padding:25px;gap:20px}.profile-art{height:130px;font-size:45px}.profile-stats{grid-template-columns:1fr;gap:10px;margin-bottom:40px}.chapter-row{gap:10px;padding:17px 12px}.chapter-count{font-size:9px}.top-center{display:none}}
 @media(prefers-reduced-motion:reduce){.catalog-card{transition:none}}
+
+.backend-advanced .course-art,.profile-hero.backend-advanced .profile-art { background: #d3efe5; color: #22624f; }
+.dark .backend-advanced .course-art,.dark .profile-hero.backend-advanced .profile-art { background: #213d38; color: #a7e8d2; }

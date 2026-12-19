@@ -7,6 +7,7 @@ An interactive library of English-language engineering field guides. Backend Eng
 ## What is inside
 
 - Backend Engineering: 54 lessons across 10 chapters
+- Backend Advanced: an interactive grading-job failure lab with three flows, step-by-step state, and an outbox recovery exercise
 - DevOps Engineering: 8 chapters and 32 lessons on Linux, Git, containers, CI/CD, Kubernetes day-one, IaC, observability, and secure operations (cross-links to Platform where topics already live there)
 - GPU Infrastructure: a standalone six-chapter, thirteen-lesson course with separate progress, GPU-specific diagrams, learning objectives, glossary, references, and a quick knowledge check per lesson
 - Platform Engineering and Frontend Engineering: independent courses with separate progress

@@ -77,7 +77,7 @@ test('catalog renders devops alongside the other field guides', () => {
   vm.runInContext(fs.readFileSync('src/course/gpu-data.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('src/ui/catalog.js', 'utf8'), context);
 
-  assert.match(root.innerHTML, /05 FIELD GUIDES/);
+  assert.match(root.innerHTML, /06 FIELD GUIDES/);
   assert.match(root.innerHTML, /\?course=devops/);
   assert.match(root.innerHTML, /DevOps Engineering/);
   assert.match(root.innerHTML, /8 CHAPTERS · 32 LESSONS/);

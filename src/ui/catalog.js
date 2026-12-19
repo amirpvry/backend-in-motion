@@ -23,6 +23,15 @@ const courses = {
     storage: 'backend-completed-v3',
     accent: 'backend'
   },
+  'backend-advanced': {
+    name: 'Backend Advanced',
+    eyebrow: 'RELIABILITY · REAL FAILURE CASES',
+    summary: 'Follow asynchronous Django workflows across failure boundaries. Start with a grading job that disappears after the database commits.',
+    chapters: [{name: 'Asynchronous Reliability', lessons: ['The Lost Grading Job']}],
+    lessonUrl: 'backend-advanced.html',
+    storage: 'backend-advanced-completed-v1',
+    accent: 'backend-advanced'
+  },
   devops: {
     name: 'DevOps Engineering',
     eyebrow: 'LINUX · DELIVERY · OPERATIONS',
@@ -72,13 +81,15 @@ function progressFor(course) {
   return {done, total, percent: total ? Math.round(done / total * 100) : 0};
 }
 
+const countLabel = (n, singular, plural) => `${n} ${n === 1 ? singular : plural}`;
+
 function courseCard(key, course, index) {
   const p = progressFor(course);
   return `<a class="catalog-card ${course.accent}" href="?course=${key}">
     <span class="card-number">${String(index + 1).padStart(2, '0')} / FIELD GUIDE</span>
     <span class="course-art" aria-hidden="true"><span>⬡</span><span>◇</span><span>▧</span></span>
     <span class="card-kicker">${course.eyebrow}</span><h2>${course.name}</h2>
-    <p>${course.summary}</p><span class="card-meta">${course.chapters.length} CHAPTERS · ${p.total} LESSONS</span>
+    <p>${course.summary}</p><span class="card-meta">${countLabel(course.chapters.length, 'CHAPTER', 'CHAPTERS')} · ${countLabel(p.total, 'LESSON', 'LESSONS')}</span>
     <span class="card-bottom">${p.done ? `${p.percent}% COMPLETE` : 'EXPLORE COURSE'} <span aria-hidden="true">↗</span></span>
   </a>`;
 }
@@ -95,13 +106,13 @@ function renderCatalog() {
     return;
   }
   const p = progressFor(course);
-  const lessonUrl = `course.html${key === 'backend' ? '' : `?course=${key}`}`;
+  const lessonUrl = course.lessonUrl || `course.html${key === 'backend' ? '' : `?course=${key}`}`;
   document.title = `${course.name} · In Motion`;
   root.innerHTML = `<a class="back-link" href="index.html">← All courses</a>
     <div class="profile-hero ${course.accent}"><div><span class="catalog-kicker">${course.eyebrow}</span><h1>${course.name}<br><em>in motion.</em></h1><p>${course.summary}</p><a class="start-course" href="${lessonUrl}">${p.done ? 'Open lessons' : 'Start learning'} <span>→</span></a></div><div class="profile-art" aria-hidden="true"><span>⬡</span><span>◇</span><span>▧</span></div></div>
-    <div class="profile-stats"><div><span>CURRICULUM</span><strong>${course.chapters.length} chapters · ${p.total} lessons</strong></div><div><span>YOUR PROGRESS</span><strong>${p.done} / ${p.total} lessons · ${p.percent}%</strong><div class="progress-track"><span style="width:${p.percent}%"></span></div></div></div>
-    <div class="catalog-section"><span>COURSE CURRICULUM</span><span>${course.chapters.length} CHAPTERS</span></div>
-    <div class="chapter-list">${course.chapters.map((chapter, i) => `<a class="chapter-row" href="${lessonUrl}#/${i + 1}/1/1"><span class="chapter-index">${String(i + 1).padStart(2, '0')}</span><span class="chapter-icon">▣</span><span class="chapter-name">${chapter.name}</span><span class="chapter-count">${chapter.lessons.length} lessons</span><span aria-hidden="true">↗</span></a>`).join('')}</div>`;
+    <div class="profile-stats"><div><span>CURRICULUM</span><strong>${countLabel(course.chapters.length, 'chapter', 'chapters')} · ${countLabel(p.total, 'lesson', 'lessons')}</strong></div><div><span>YOUR PROGRESS</span><strong>${p.done} / ${p.total} lessons · ${p.percent}%</strong><div class="progress-track"><span style="width:${p.percent}%"></span></div></div></div>
+    <div class="catalog-section"><span>COURSE CURRICULUM</span><span>${countLabel(course.chapters.length, 'CHAPTER', 'CHAPTERS')}</span></div>
+    <div class="chapter-list">${course.chapters.map((chapter, i) => `<a class="chapter-row" href="${lessonUrl}#/${i + 1}/1/1"><span class="chapter-index">${String(i + 1).padStart(2, '0')}</span><span class="chapter-icon">▣</span><span class="chapter-name">${chapter.name}</span><span class="chapter-count">${countLabel(chapter.lessons.length, 'lesson', 'lessons')}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>`;
 }
 
 if (localStorage.getItem('backend-theme') === 'dark') document.body.classList.add('dark');
