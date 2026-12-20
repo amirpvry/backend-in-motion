@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trace a lost grading job and recover it with a transactional outbox.">
+  <title>The Lost Grading Job · Backend Advanced</title>
+  <link rel="stylesheet" href="src/styles/style.css">
+  <link rel="stylesheet" href="src/styles/advanced.css">
+  <script defer src="src/course/advanced-workflow.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html?course=backend-advanced"><span class="brand-icon" aria-hidden="true">⬡</span><span>backend<span class="brand-accent">.advanced</span></span></a>
+    <div class="top-center">ASYNC RELIABILITY / 01</div>
+    <button id="theme" class="icon-button" type="button" aria-label="Toggle dark mode">◐</button>
+  </header>
+  <main class="advanced">
+    <a href="index.html?course=backend-advanced" class="advanced-back">← Backend Advanced</a>
+    <p class="advanced-kicker">DJANGO · POSTGRESQL · CELERY</p>
+    <h1>The lost grading job</h1>
+    <p>The LMS submits an exercise. Django saves it, a worker grades it, and the LMS receives the result. Pick a failure and follow what survives.</p>
+    <label for="scenario">Scenario</label>
+    <select id="scenario">
+      <option value="happy">Normal delivery</option>
+      <option value="lost">Crash after database commit</option>
+      <option value="callback">Result callback fails</option>
+      <option value="outbox">Recover with a transactional outbox</option>
+    </select>
+    <ol class="advanced-flow" id="flow" aria-label="Workflow from submission to result delivery">
+      <li><span>01</span> LMS POST</li>
+      <li><span>02</span> PostgreSQL commit</li>
+      <li><span>03</span> Publish to broker</li>
+      <li><span>04</span> Worker saves grade</li>
+      <li><span>05</span> Callback to LMS</li>
+    </ol>
+    <section class="advanced-panel" aria-live="polite" aria-atomic="true">
+      <p class="advanced-kicker" id="step-index"></p>
+      <h2 id="step-title"></h2>
+      <p id="step-description"></p>
+      <dl class="advanced-state" id="step-state"></dl>
+    </section>
+    <div class="advanced-actions">
+      <button type="button" id="previous">← Previous</button>
+      <button type="button" id="replay">Restart</button>
+      <button type="button" id="next">Next step →</button>
+    </div>
+    <section class="advanced-panel advanced-exercise">
+      <h2>Prove the failure</h2>
+      <p>Simulate the process stopping after commit but before publishing. The worker must not be running for this check. What two independent facts prove the grading request is stuck?</p>
+      <details>
+        <summary>Reveal the checks</summary>
+        <p>On a fresh database connection, the submission exists. In the isolated test queue or broker spy, no job for that submission was published. Then switch to the outbox scenario: the pending event must survive the same crash, and delivery should resume when the relay runs.</p>
+        <p>An outbox can publish twice if the relay dies after publishing but before marking the event sent. Give the worker a stable event ID and make saving the grade idempotent.</p>
+      </details>
+      <p class="advanced-sources"><a href="https://docs.djangoproject.com/en/dev/topics/db/transactions/#performing-actions-after-commit">Django: after-commit callbacks</a> · <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">AWS: transactional outbox</a></p>
+      <label><input id="complete" type="checkbox"> Mark lesson complete</label>
+    </section>
+  </main>
+</body>
+</html>

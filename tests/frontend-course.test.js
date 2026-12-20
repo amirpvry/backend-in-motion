@@ -66,7 +66,7 @@ test('catalog renders frontend alongside backend and platform', () => {
   vm.runInContext(fs.readFileSync('src/course/gpu-data.js', 'utf8'), context);
   vm.runInContext(fs.readFileSync('src/ui/catalog.js', 'utf8'), context);
 
-  assert.match(root.innerHTML, /05 FIELD GUIDES/);
+  assert.match(root.innerHTML, /06 FIELD GUIDES/);
   assert.match(root.innerHTML, /\?course=frontend/);
   assert.match(root.innerHTML, /Frontend Engineering/);
   assert.match(root.innerHTML, /5 CHAPTERS · 15 LESSONS/);
